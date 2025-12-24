@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>KeïshaHelp – Entraide scolaire</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f4f6f8}
+
+header{
+  background:#4a6cf7;
+  color:white;
+  text-align:center;
+  padding:15px
+}
+.logo-container{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px
+}
+.logo{
+  width:50px;
+  height:50px;
+  background:white;
+  padding:5px;
+  border-radius:12px
+}
+
+nav{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  background:white;
+  padding:10px
+}
+nav button{
+  border:none;
+  background:none;
+  color:#4a6cf7;
+  font-weight:bold;
+  cursor:pointer
+}
+
+section{display:none;padding:20px}
+section.active{display:block}
+
+form,.card,.chatBox,.welcomeBox{
+  background:white;
+  padding:15px;
+  border-radius:15px;
+  max-width:650px;
+  margin:15px auto
+}
+
+input,textarea,select,button{
+  width:100%;
+  padding:10px;
+  margin:6px 0
+}
+button{
+  background:#4a6cf7;
+  color:white;
+  border:none;
+  cursor:pointer;
+  border-radius:8px
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:15px
+}
+.box{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  text-align:center;
+  font-weight:bold;
+  cursor:pointer
+}
+.box:hover{background:#e8ebff}
+
+.answer{
+  margin-left:15px;
+  border-left:3px solid #4a6cf7;
+  padding-left:10px;
+  margin-top:5px
+}
+
+.chatMessages{
+  height:220px;
+  overflow-y:auto;
+  border:1px solid #ccc;
+  padding:10px;
+  margin-bottom:10px
+}
+.msgMe{color:#4a6cf7;font-weight:bold}
+
+.replyCard{
+  border:1px dashed #4a6cf7;
+  cursor:pointer
+}
+.replyCard:hover{background:#eef1ff}
+
+.welcomeBox{text-align:center}
+.welcomeLogo{width:80px;margin-bottom:10px}
+.welcomeImage{width:100%;border-radius:12px;margin:20px 0}
+.slogan{color:#555;margin-bottom:15px}
+
+footer{
+  text-align:center;
+  background:#4a6cf7;
+  color:white;
+  padding:10px
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo-container">
+    <img src="https://image.noelshack.com/fichiers/2025/52/3/1766589548-chatgpt-image-24-d-c-2025-15-17-42.png" class="logo">
+    <h1>🎓 KeïshaHelp 💡</h1>
+  </div>
+  <p id="userInfo">Non connecté</p>
+</header>
+
+<nav>
+<button onclick="show('welcome')">Accueil</button>
+<button onclick="show('ask')">Question</button>
+<button onclick="show('disciplines')">Disciplines</button>
+<button onclick="show('history')">Mes révisions</button>
+</nav>
+
+<!-- ÉCRAN D’ACCUEIL -->
+<section id="welcome" class="active">
+  <div class="welcomeBox">
+    <img src="https://image.noelshack.com/fichiers/2025/52/3/1766589548-chatgpt-image-24-d-c-2025-15-17-42.png" class="welcomeLogo">
+    <h1>KeïshaHelp</h1>
+    <p class="slogan">Ensemble, on comprend mieux</p>
+
+    <!-- IMAGE D’ACCUEIL -->
+    <img src="https://image.noelshack.com/fichiers/2025/52/3/1766589548-chatgpt-image-24-d-c-2025-15-17-42.png"
+         class="welcomeImage">
+
+    <button onclick="show('login')">Commencer</button>
+  </div>
+</section>
+
+<!-- LOGIN -->
+<section id="login">
+<form onsubmit="login(event)">
+<input id="pseudo" placeholder="Pseudo" required>
+<button>Entrer</button>
+</form>
+</section>
+
+<!-- POSER QUESTION -->
+<section id="ask">
+<form onsubmit="addQuestion(event)">
+<select id="matiere" required>
+<option value="">-- Discipline --</option>
+<option>Mathématiques</option>
+<option>Français</option>
+<option>Physique-Chimie</option>
+<option>SVT</option>
+<option>Anglais</option>
+</select>
+
+<select id="classe" required>
+<option value="">-- Classe --</option>
+<option>6e</option><option>5e</option><option>4e</option>
+<option>3e</option><option>2nde</option><option>1ère</option><option>Terminale</option>
+</select>
+
+<textarea id="qtext" placeholder="Explique ton problème..." required></textarea>
+<button>Publier</button>
+</form>
+</section>
+
+<!-- DISCIPLINES -->
+<section id="disciplines">
+<h2>📘 Disciplines</h2>
+<div class="grid">
+<div class="box" onclick="openDiscipline('Mathématiques')">Mathématiques</div>
+<div class="box" onclick="openDiscipline('Français')">Français</div>
+<div class="box" onclick="openDiscipline('Physique-Chimie')">Physique-Chimie</div>
+<div class="box" onclick="openDiscipline('SVT')">SVT</div>
+<div class="box" onclick="openDiscipline('Anglais')">Anglais</div>
+</div>
+</section>
+
+<!-- CLASSES -->
+<section id="classes">
+<h2 id="disciplineTitle"></h2>
+<div class="grid">
+<div class="box" onclick="openQuestions('6e')">6e</div>
+<div class="box" onclick="openQuestions('5e')">5e</div>
+<div class="box" onclick="openQuestions('4e')">4e</div>
+<div class="box" onclick="openQuestions('3e')">3e</div>
+<div class="box" onclick="openQuestions('2nde')">2nde</div>
+<div class="box" onclick="openQuestions('1ère')">1ère</div>
+<div class="box" onclick="openQuestions('Terminale')">Terminale</div>
+</div>
+</section>
+
+<!-- QUESTIONS -->
+<section id="questionsView">
+<h2 id="questionsTitle"></h2>
+<div id="questionsList"></div>
+</section>
+
+<!-- CHAT -->
+<section id="chat">
+<h2 id="chatTitle"></h2>
+<div class="chatBox">
+<div id="chatMessages" class="chatMessages"></div>
+<input id="chatInput" placeholder="Message">
+<button onclick="sendMessage()">Envoyer</button>
+</div>
+</section>
+
+<!-- MES RÉVISIONS -->
+<section id="history">
+<h2>📖 Mes révisions</h2>
+<div id="myAnswers"></div>
+</section>
+
+<footer>© 2025 KeïshaHelp by Kouakou Koffi Jean Fabien . Je m’excuse Keisha</footer>
+
+<script>
+let currentUser=null;
+let questions=JSON.parse(localStorage.getItem("questions"))||[];
+let chats=JSON.parse(localStorage.getItem("chats"))||{};
+let selectedDiscipline="",selectedClasse="",currentChatId="";
+
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id==="history")loadHistory();
+}
+
+function login(e){
+e.preventDefault();
+currentUser=pseudo.value;
+userInfo.textContent="Connecté : "+currentUser;
+show("disciplines");
+}
+
+function addQuestion(e){
+e.preventDefault();
+questions.push({
+id:Date.now(),
+matiere:matiere.value,
+classe:classe.value,
+text:qtext.value,
+author:currentUser,
+answers:[]
+});
+localStorage.setItem("questions",JSON.stringify(questions));
+e.target.reset();
+alert("Question publiée");
+}
+
+function openDiscipline(d){
+selectedDiscipline=d;
+disciplineTitle.textContent="📘 "+d+" – Choisis la classe";
+show("classes");
+}
+
+function openQuestions(c){
+selectedClasse=c;
+questionsTitle.textContent=`${selectedDiscipline} – ${c}`;
+questionsList.innerHTML="";
+show("questionsView");
+
+questions.filter(q=>q.matiere===selectedDiscipline && q.classe===c)
+.forEach(q=>{
+questionsList.innerHTML+=`
+<div class="card">
+<b>${q.text}</b><br><small>${q.author}</small>
+${q.answers.map(a=>`
+<div class="answer">
+${a.user} : ${a.text}
+${q.author!==a.user && (currentUser===q.author || currentUser===a.user)
+? `<button onclick="openChat(${q.id},'${q.author}','${a.user}')">💬 Chat</button>`:""}
+</div>`).join("")}
+<input placeholder="Répondre"
+onkeydown="if(event.key==='Enter')addAnswer(${q.id},this)">
+</div>`;
+});
+}
+
+function addAnswer(id,input){
+if(!input.value)return;
+let q=questions.find(x=>x.id===id);
+q.answers.push({user:currentUser,text:input.value});
+localStorage.setItem("questions",JSON.stringify(questions));
+openQuestions(selectedClasse);
+}
+
+function openChat(qid,a,b){
+if(a===b)return;
+currentChatId=[qid,a,b].sort().join("_");
+chats[currentChatId]=chats[currentChatId]||[];
+localStorage.setItem("chats",JSON.stringify(chats));
+chatTitle.textContent=`Chat : ${a} ↔ ${b}`;
+show("chat");
+loadChat();
+}
+
+function loadChat(){
+chatMessages.innerHTML="";
+chats[currentChatId].forEach(m=>{
+chatMessages.innerHTML+=`<div class="${m.user===currentUser?'msgMe':''}">
+${m.user}: ${m.text}</div>`;
+});
+}
+
+function sendMessage(){
+if(!chatInput.value)return;
+chats[currentChatId].push({user:currentUser,text:chatInput.value});
+localStorage.setItem("chats",JSON.stringify(chats));
+chatInput.value="";
+loadChat();
+}
+
+function loadHistory(){
+myAnswers.innerHTML="";
+questions.forEach(q=>{
+if(q.author===currentUser){
+q.answers.forEach(a=>{
+myAnswers.innerHTML+=`
+<div class="card replyCard"
+onclick="openChat(${q.id},'${q.author}','${a.user}')">
+<b>${q.matiere} – ${q.classe}</b><br>
+Q : ${q.text}<br>
+R (${a.user}) : ${a.text}<br>
+<small>👉 Cliquer pour discuter</small>
+</div>`;
+});
+}
+});
+}
+</script>
+
+</body>
+</html>
